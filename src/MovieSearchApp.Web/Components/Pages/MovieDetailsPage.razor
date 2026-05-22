@@ -1,0 +1,87 @@
+@page "/movie/{ImdbId}"
+@inject IMovieApiService MovieApi
+
+<PageTitle>@(_details?.Title ?? "Movie details")</PageTitle>
+
+<div class="mb-3">
+    <a href="/" class="btn btn-outline-secondary btn-sm">&larr; Back to search</a>
+</div>
+
+@if (_isLoading)
+{
+    <div class="d-flex align-items-center">
+        <div class="spinner-border me-2" role="status" aria-hidden="true"></div>
+        <span>Loading...</span>
+    </div>
+}
+else if (!string.IsNullOrEmpty(_errorMessage))
+{
+    <div class="alert alert-danger">@_errorMessage</div>
+}
+else if (_details is null)
+{
+    <div class="alert alert-warning">Movie not found.</div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            @if (_details.PosterUrl != "N/A")
+            {
+                <img src="@_details.PosterUrl" class="img-fluid rounded shadow-sm" alt="@_details.Title poster" />
+            }
+            else
+            {
+                <div class="d-flex align-items-center justify-content-center bg-light text-muted rounded" style="height: 600px;">
+                    No poster available
+                </div>
+            }
+        </div>
+        <div class="col-md-8">
+            <h1>@_details.Title <small class="text-muted">(@_details.Year)</small></h1>
+            <dl class="row mt-3">
+                <dt class="col-sm-3">IMDb rating</dt>
+                <dd class="col-sm-9">@_details.ImdbRating</dd>
+
+                <dt class="col-sm-3">Runtime</dt>
+                <dd class="col-sm-9">@_details.Runtime</dd>
+
+                <dt class="col-sm-3">Genre</dt>
+                <dd class="col-sm-9">@_details.Genre</dd>
+
+                <dt class="col-sm-3">Director</dt>
+                <dd class="col-sm-9">@_details.Director</dd>
+            </dl>
+            <h5>Plot</h5>
+            <p>@_details.Plot</p>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public string ImdbId { get; set; } = string.Empty;
+
+    private MovieDetails? _details;
+    private bool _isLoading;
+    private string? _errorMessage;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _isLoading = true;
+        _errorMessage = null;
+        _details = null;
+
+        try
+        {
+            _details = await MovieApi.GetMovieDetailsAsync(ImdbId);
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Failed to load movie details: {ex.Message}";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+}

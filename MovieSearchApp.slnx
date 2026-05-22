@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MovieSearchApp.Domain/MovieSearchApp.Domain.csproj" />
+    <Project Path="src/MovieSearchApp.Infrastructure/MovieSearchApp.Infrastructure.csproj" />
+    <Project Path="src/MovieSearchApp.Web/MovieSearchApp.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MovieSearchApp.Tests/MovieSearchApp.Tests.csproj" />
+  </Folder>
+</Solution>

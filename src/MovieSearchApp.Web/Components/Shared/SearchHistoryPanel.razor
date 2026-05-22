@@ -1,0 +1,22 @@
+@if (Items.Count == 0)
+{
+    <div class="text-muted small">No searches yet.</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var item in Items)
+        {
+            <button type="button"
+                    class="list-group-item list-group-item-action"
+                    @onclick="@(() => OnSelect.InvokeAsync(item.Query))">
+                @item.Query
+            </button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<SearchHistoryItem> Items { get; set; } = Array.Empty<SearchHistoryItem>();
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+}

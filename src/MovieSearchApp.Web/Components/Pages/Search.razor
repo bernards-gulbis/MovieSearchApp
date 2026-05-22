@@ -1,0 +1,121 @@
+@page "/"
+@inject IMovieApiService MovieApi
+@inject ISearchHistoryService HistoryService
+
+<PageTitle>Movie Search</PageTitle>
+
+<div class="row">
+    <aside class="col-md-3 mb-4">
+        <h5>Recent searches</h5>
+        <SearchHistoryPanel Items="_history" OnSelect="HandleHistoryClick" />
+    </aside>
+
+    <section class="col-md-9">
+        <form @onsubmit="HandleSearch" @onsubmit:preventDefault>
+            <div class="input-group mb-4">
+                <input type="text"
+                       class="form-control form-control-lg"
+                       placeholder="Search for a movie..."
+                       @bind="_query"
+                       @bind:event="oninput"
+                       disabled="@_isLoading" />
+                <button type="submit" class="btn btn-primary" disabled="@_isLoading">
+                    @if (_isLoading)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    }
+                    Search
+                </button>
+            </div>
+        </form>
+
+        @if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <div class="alert alert-danger">@_errorMessage</div>
+        }
+
+        @if (_hasSearched && !_isLoading && _results.Count == 0 && string.IsNullOrEmpty(_errorMessage))
+        {
+            <div class="alert alert-info">No movies found for "@_lastSearchedQuery".</div>
+        }
+
+        @if (_results.Count > 0)
+        {
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3">
+                @foreach (var movie in _results)
+                {
+                    <div class="col">
+                        <a href="@($"/movie/{movie.ImdbId}")" class="text-decoration-none text-reset">
+                            <div class="card h-100 shadow-sm">
+                                @if (movie.PosterUrl != "N/A")
+                                {
+                                    <img src="@movie.PosterUrl" class="card-img-top" alt="@movie.Title poster" style="object-fit: cover; height: 360px;" />
+                                }
+                                else
+                                {
+                                    <div class="card-img-top d-flex align-items-center justify-content-center bg-light text-muted" style="height: 360px;">
+                                        No poster
+                                    </div>
+                                }
+                                <div class="card-body">
+                                    <h6 class="card-title mb-0">@movie.Title</h6>
+                                    <small class="text-muted">@movie.Year</small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    private string _query = string.Empty;
+    private string _lastSearchedQuery = string.Empty;
+    private bool _isLoading;
+    private bool _hasSearched;
+    private string? _errorMessage;
+    private IReadOnlyList<MovieSearchResult> _results = Array.Empty<MovieSearchResult>();
+    private IReadOnlyList<SearchHistoryItem> _history = Array.Empty<SearchHistoryItem>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _history = await HistoryService.GetRecentAsync();
+    }
+
+    private async Task HandleSearch()
+    {
+        if (string.IsNullOrWhiteSpace(_query))
+            return;
+
+        _isLoading = true;
+        _errorMessage = null;
+        _lastSearchedQuery = _query.Trim();
+
+        try
+        {
+            var searchTask = MovieApi.SearchMoviesAsync(_query);
+            var recordTask = HistoryService.RecordSearchAsync(_query);
+            await Task.WhenAll(searchTask, recordTask);
+            _results = searchTask.Result;
+            _history = await HistoryService.GetRecentAsync();
+            _hasSearched = true;
+        }
+        catch (Exception ex)
+        {
+            _errorMessage = $"Search failed: {ex.Message}";
+            _results = Array.Empty<MovieSearchResult>();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task HandleHistoryClick(string query)
+    {
+        _query = query;
+        await HandleSearch();
+    }
+}

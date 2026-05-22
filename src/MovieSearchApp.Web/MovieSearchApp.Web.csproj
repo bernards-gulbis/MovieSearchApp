@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\MovieSearchApp.Domain\MovieSearchApp.Domain.csproj" />
+    <ProjectReference Include="..\MovieSearchApp.Infrastructure\MovieSearchApp.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <UserSecretsId>075b5e5a-2ca0-4b19-b9c0-b50138adda84</UserSecretsId>
+  </PropertyGroup>
+
+</Project>
